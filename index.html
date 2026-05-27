@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(160deg, #1e1b4b, #312e81);
+            color: white;
+            padding: 32px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            opacity: 1;
+        }
+
+        .nav-item .count {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .topbar h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .topbar p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .add-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-icon.total { background: #e0e7ff; }
+        .stat-icon.pending { background: #fef3c7; }
+        .stat-icon.completed { background: #d1fae5; }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--card);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            width: fit-content;
+        }
+
+        .filter-tab {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+        }
+
+        .task-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .task-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+
+        .task-card.completed-card {
+            opacity: 0.6;
+        }
+
+        .priority-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .priority-dot.high { background: var(--danger); }
+        .priority-dot.medium { background: var(--warning); }
+        .priority-dot.low { background: var(--success); }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .task-title.done {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .task-tags {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tag {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-high { background: #fee2e2; color: #dc2626; }
+        .tag-medium { background: #fef3c7; color: #d97706; }
+        .tag-low { background: #d1fae5; color: #059669; }
+        .tag-pending { background: #e0e7ff; color: #4f46e5; }
+        .tag-done { background: #d1fae5; color: #059669; }
+
+        .task-deadline {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-complete {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .btn-complete:hover {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #e0e7ff;
+            color: #4f46e5;
+        }
+
+        .btn-edit:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .emoji {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: var(--bg);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📚</div>
+            <div>
+                <div class="logo-text">TaskTracker</div>
+                <div class="logo-sub">Student Edition</div>
+            </div>
+        </div>
+
+        <div class="nav-label">Menu</div>
+        <div class="nav-item active" onclick="filterTasks('all', this)">
+            📋 All Tasks
+            <span class="count" id="navTotal">0</span>
+        </div>
+        <div class="nav-item" onclick="filterTasks('pending', this)">
+            ⏳ Pending
+            <span class="count" id="navPending">0</span>
+        </div>
+        <div class="nav-item" onclick="filterTasks('completed', this)">
+            ✅ Completed
+            <span class="count" id="navCompleted">0</span>
+        </div>
+
+        <div class="sidebar-footer">
+            🎯 Stay focused and complete your tasks!
+        </div>
+    </div>
+
+    <div class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>My Tasks</h1>
+                <p>Track and manage your daily learning goals</p>
+            </div>
+            <button class="add-btn" onclick="openAddModal()">
+                ➕ Add New Task
+            </button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon total">📋</div>
+                <div>
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending">⏳</div>
+                <div>
+                    <div class="stat-number" id="pendingCount">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon completed">✅</div>
+                <div>
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterTasks('all', this)">All</button>
+            <button class="filter-tab" onclick="filterTasks('pending', this)">Pending</button>
+            <button class="filter-tab" onclick="filterTasks('completed', this)">Completed</button>
+        </div>
+
+        <div class="task-grid" id="taskList"></div>
+
+    </div>
+</div>
+
+<!-- Add/Edit Task Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">➕ Add New Task</h2>
+            <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <!-- Hidden field to store editing task id -->
+        <input type="hidden" id="editingId" value="" />
+
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="title" placeholder="e.g. Complete React Tutorial" />
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="description" placeholder="Add more details about this task..."></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="priority">
+                    <option value="low">🟢 Low</option>
+                    <option value="medium" selected>🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Deadline</label>
+                <input type="date" id="deadline" min="" />
+            </div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" onclick="saveTask()">Add Task</button>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000'
+
+    window.onload = () => {
+        loadTasks()
+        const today = new Date().toISOString().split('T')[0]
+        document.getElementById('deadline').min = today
+    }
+
+    // Open modal for adding
+    function openAddModal() {
+        document.getElementById('modalTitle').textContent = '➕ Add New Task'
+        document.getElementById('submitBtn').textContent = 'Add Task'
+        document.getElementById('editingId').value = ''
+        document.getElementById('title').value = ''
+        document.getElementById('description').value = ''
+        document.getElementById('priority').value = 'medium'
+        document.getElementById('deadline').value = ''
+        document.getElementById('modalOverlay').classList.add('open')
+    }
+
+    // Open modal for editing
+    function openEditModal(task) {
+        document.getElementById('modalTitle').textContent = '✏️ Edit Task'
+        document.getElementById('submitBtn').textContent = 'Save Changes'
+        document.getElementById('editingId').value = task.id
+        document.getElementById('title').value = task.title
+        document.getElementById('description').value = task.description || ''
+        document.getElementById('priority').value = task.priority
+        document.getElementById('deadline').value = task.deadline
+            ? new Date(task.deadline).toISOString().split('T')[0]
+            : ''
+        document.getElementById('modalOverlay').classList.add('open')
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('open')
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal()
+    })
+
+    async function loadTasks() {
+        const res = await fetch(`${API}/tasks`)
+        const tasks = await res.json()
+        renderTasks(tasks)
+        updateStats(tasks)
+    }
+
+    async function filterTasks(status, btn) {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'))
+        document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'))
+        btn.classList.add('active')
+
+        let tasks
+        if (status === 'all') {
+            const res = await fetch(`${API}/tasks`)
+            tasks = await res.json()
+        } else {
+            const res = await fetch(`${API}/tasks/filter/${status}`)
+            tasks = await res.json()
+        }
+        renderTasks(tasks)
+    }
+
+    // Save task — handles both ADD and EDIT
+    async function saveTask() {
+        const editingId = document.getElementById('editingId').value
+        const title = document.getElementById('title').value
+        const description = document.getElementById('description').value
+        const priority = document.getElementById('priority').value
+        const deadline = document.getElementById('deadline').value
+
+        if (!title) {
+            alert('Please enter a title!')
+            return
+        }
+
+        if (editingId) {
+            // EDIT existing task
+            await fetch(`${API}/tasks/${editingId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, priority, deadline })
+            })
+        } else {
+            // ADD new task
+            await fetch(`${API}/tasks`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, priority, deadline })
+            })
+        }
+
+        closeModal()
+        loadTasks()
+    }
+
+    async function completeTask(id) {
+        await fetch(`${API}/tasks/${id}/complete`, { method: 'PATCH' })
+        loadTasks()
+    }
+
+    async function deleteTask(id) {
+        if (confirm('Are you sure you want to delete this task?')) {
+            await fetch(`${API}/tasks/${id}`, { method: 'DELETE' })
+            loadTasks()
+        }
+    }
+
+    function updateStats(tasks) {
+        const total = tasks.length
+        const completed = tasks.filter(t => t.completed).length
+        const pending = total - completed
+
+        document.getElementById('totalCount').textContent = total
+        document.getElementById('pendingCount').textContent = pending
+        document.getElementById('completedCount').textContent = completed
+        document.getElementById('navTotal').textContent = total
+        document.getElementById('navPending').textContent = pending
+        document.getElementById('navCompleted').textContent = completed
+    }
+
+    function renderTasks(tasks) {
+        const list = document.getElementById('taskList')
+
+        if (tasks.length === 0) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <div class="emoji">🎯</div>
+                    <h3>No tasks found!</h3>
+                    <p>Click "Add New Task" to get started</p>
+                </div>
+            `
+            return
+        }
+
+        list.innerHTML = tasks.map(task => `
+            <div class="task-card ${task.completed ? 'completed-card' : ''}">
+                <div class="priority-dot ${task.priority}"></div>
+                <div class="task-content">
+                    <div class="task-title ${task.completed ? 'done' : ''}">${task.title}</div>
+                    ${task.description ? `<div class="task-desc">${task.description}</div>` : ''}
+                    <div class="task-tags">
+                        <span class="tag tag-${task.priority}">${task.priority}</span>
+                        <span class="tag ${task.completed ? 'tag-done' : 'tag-pending'}">${task.completed ? '✓ Done' : 'Pending'}</span>
+                        ${task.deadline ? `<span class="task-deadline">📅 ${new Date(task.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>` : ''}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    ${!task.completed ? `
+                        <button class="action-btn btn-complete" onclick="completeTask(${task.id})">✓ Complete</button>
+                        <button class="action-btn btn-edit" onclick='openEditModal(${JSON.stringify(task)})'>✏️ Edit</button>
+                    ` : ''}
+                    <button class="action-btn btn-delete" onclick="deleteTask(${task.id})">🗑 Delete</button>
+                </div>
+            </div>
+        `).join('')
+    }
+</script>
+
+</body>
+</html>
